@@ -1,10 +1,18 @@
 #!/usr/bin/env python3
 """Build + verify every page in small batches, deleting dist/ between batches so the run needs little free disk.
-Usage: python3 scripts/verify_batches.py [batch_size]"""
+Usage: python3 scripts/verify_batches.py [batch_size] [--paths-from FILE]
+  --paths-from  only the paths listed in FILE, one per line (e.g. .crawl-cache/changed-paths.txt from source_diff.py)"""
 import json, os, shutil, subprocess, sys, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-size = int(sys.argv[1]) if len(sys.argv) > 1 else 60
+args = sys.argv[1:]
+only = None
+if '--paths-from' in args:
+    i = args.index('--paths-from'); only = {l.strip() for l in open(args[i + 1]) if l.strip()}; del args[i:i + 2]
+size = int(args[0]) if args else 60
 paths = sorted(json.load(open(f))['path'] for f in glob.glob(os.path.join(ROOT, 'src/data/pages/*.json')))
+if only is not None:
+    paths = [p for p in paths if p in only]
+    print(f'{len(paths)} of the listed paths have page records')
 tot_ok = tot_bad = 0; fails = []
 for i in range(0, len(paths), size):
     batch = paths[i:i + size]

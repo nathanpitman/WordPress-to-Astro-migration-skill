@@ -12,6 +12,14 @@ Output effect: <none | docs only | source and rendered output may differ>
 New decisions: <questions or config keys added, with defaults, or "none">
 ```
 
+## 2.3.0 (2026-11-28) MINOR
+Affects phases: none (Phase 1 records more about each page; existing runs need no re-run)
+- New `policies/refreshing-from-source.md` and `--refresh` option: re-crawl an existing run when the live site has changed, get a plain-English change report (pages added, removed and changed by region, shared changes counted once, SEO facts before and after, redirects, sitemaps and feeds, sitemap dates against content, new assets, which phases to re-run), then apply all, hold back some pages, or decline. Only affected phases are re-run, hand edits are kept as in an update, and the verifier runs against the refreshed crawl.
+- Phase 1: the crawl index records, per HTML page, a raw hash, a content hash in the verifier's comparison form (so nonces and cache stamps are not changes), per-region hashes, the `ETag` and `Last-Modified` validators and the fetch time. Runs crawled before this version are hashed when they are first compared, so Phase 1 is not stale.
+- Reference scripts: `crawl.py --refresh` (snapshot of the previous crawl, every previously requested URL re-checked, conditional GETs reusing 304 responses); new `pagehash.py` and `source_diff.py` (report, `hold`, `release`, `apply`, `decline`); `verify_batches.py --paths-from`; `stamp.py complete` marks an applied refresh as finished. The test fixture sends ETags and `smoke.sh` now changes the site and tests the refresh end to end.
+Output effect: none (crawl index gains fields; rendered pages unchanged)
+New decisions: none (the refresh gate's apply / hold / decline choice is asked only when a refresh is run)
+
 ## 2.2.0 (2026-10-05) MINOR
 Affects phases: none (flow control only; Phase 0 intake and every stage gate)
 - New optional `--auto` flag: runs start to finish without stopping for input. Intake questions take their defaults, every gate is passed as "continue" (the checkpoint is still written), decisions take the recommended default and stay open in `docs/decisions.md`. Safe defaults only: subdomains out, suspected malicious code out, no unapproved deviations, forms submitted only with `--submit-forms`. Hard stops (no disk, crawler blocked, missing tool) still halt the run. New `policies/auto-mode.md`; the index leads with an auto-mode summary.

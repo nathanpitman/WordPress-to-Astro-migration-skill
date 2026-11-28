@@ -21,7 +21,7 @@ hash no longer matches has been edited by hand: it is kept, and the regenerated 
 import atexit, datetime, glob, hashlib, json, os, sys
 
 # Keep in step with `version` in the skill's SKILL.md (see reference/extending.md, "Releasing a change").
-SKILL_VERSION = '2.2.0'
+SKILL_VERSION = '2.3.0'
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, 'docs', 'generated-manifest.json')
@@ -182,6 +182,9 @@ def complete(phases):
         st.setdefault('phaseRuns', {}).setdefault(str(p), {}).update({'ranWith': SKILL_VERSION, 'ranAt': _now()})
     if 'stale' not in st.get('phases', {}).values():
         st['skillVersion'] = SKILL_VERSION
+        for r in st.get('sourceRefreshes', []):  # an applied refresh is finished once nothing it made stale is left
+            if r.get('status') == 'applying':
+                r['status'] = 'applied'; r['appliedAt'] = _now()
     _save_run_state(st)
     print('phases', ', '.join(map(str, phases)), 'recorded as run with', SKILL_VERSION)
 
