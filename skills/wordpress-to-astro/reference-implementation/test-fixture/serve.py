@@ -1,6 +1,7 @@
-"""Serves site.json (written by gen.py) on 127.0.0.1:<port>, answering like WordPress: 301 to the trailing-slash URL, 403 for /wp-admin, themed 404 elsewhere.
+"""Serves site.json (written by gen.py) on 127.0.0.1:<port>, answering like WordPress: 301 to the trailing-slash URL, 403 for /wp-admin, themed 404 elsewhere,
+with an ETag on every 200 and 304 Not Modified for a matching If-None-Match.
 Usage: python3 serve.py <port>"""
-import http.server, json, sys, urllib.parse as up
+import hashlib, http.server, json, sys, urllib.parse as up
 d = json.load(open('site.json'))
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -20,5 +21,10 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_response(301); self.send_header('Location', p + '/'); self.end_headers(); return
         return self.send(404, 'text/html; charset=UTF-8', d['pages']['/this-page-does-not-exist/'])
     def send(self, code, ct, body):
-        b = body.encode(); self.send_response(code); self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b)
+        b = body.encode(); etag = '"%s"' % hashlib.sha1(b).hexdigest()[:16]
+        if code == 200 and self.headers.get('If-None-Match') == etag:  # conditional GET, as many caches answer it
+            self.send_response(304); self.send_header('ETag', etag); self.end_headers(); return
+        self.send_response(code); self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(b)))
+        if code == 200: self.send_header('ETag', etag)
+        self.end_headers(); self.wfile.write(b)
 http.server.ThreadingHTTPServer(('127.0.0.1', int(sys.argv[1])), H).serve_forever()

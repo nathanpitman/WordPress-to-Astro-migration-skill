@@ -69,6 +69,10 @@ Then, in Claude Code, run `/wordpress-to-astro <domain>`. Add `--submit-forms` o
 
 The skill is versioned (`version` in `SKILL.md`, history in `CHANGELOG.md`). When you run it against a project built by an older version, it reads the changelog, works out which phases are stale, and offers to re-run just those, keeping any files you have edited by hand. See `policies/updating-a-run.md`.
 
+## When the live site changes
+
+Editors usually keep publishing while a migration is under way. Run `/wordpress-to-astro <domain> --refresh` (or just ask) to re-crawl the site. Every crawl records a content hash for each page and each page region. These hashes ignore per-visit values such as nonces, so a page only counts as changed when its content changed. The refresh produces a plain-English change report: pages added, removed and changed, edits that repeat across the site (a new footer link, say) shown once, SEO facts before and after, redirects, and sitemap date checks. You then apply everything, hold back particular pages, or decline. Only the affected phases are re-run, your hand edits are kept, and the build is verified again against the refreshed crawl. Refreshing is for before cutover only. See `policies/refreshing-from-source.md`.
+
 ## Contents
 
 | Path | Purpose |

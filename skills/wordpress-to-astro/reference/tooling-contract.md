@@ -15,7 +15,9 @@ The aim: the model **runs** tooling and **interprets** the results; it does not 
 
 | Command | Stage | Reads | Writes |
 |---|---|---|---|
-| `crawl` | 1 | config, live site | `.crawl-cache/` (HTML, headers, redirect chains, link graph) |
+| `crawl` | 1 | config, live site | `.crawl-cache/` (HTML, headers, redirect chains, link graph, per-page content hashes and validators) |
+| `refresh` | any, before cutover | config, live site, previous cache | a snapshot of the previous crawl, then a full re-crawl using conditional requests (`policies/refreshing-from-source.md`) |
+| `source-diff` (report, hold, release, apply, decline) | any, after `refresh` | both crawls | `docs/source-changes-*.md`, `docs/source-changes.json`, the changed-paths list; holds restore the previous copy of a page in the cache |
 | `fingerprint` | 1 | cache | stack and layer findings for `docs/baseline.md` |
 | `analyse content` | 2 | cache | content-map and authors tables |
 | `analyse forms` | 2 | cache | forms table (forms, fields, hidden fields, pages) |
@@ -25,7 +27,7 @@ The aim: the model **runs** tooling and **interprets** the results; it does not 
 | `extract` | 3 | cache, config | `src/data/pages/`, shared fragments, `src/content/` |
 | `build` | 3 | source | `dist/` (and the search index) |
 | `assets` (inventory, download, report) | 3 | cache, config | `public/`, asset manifest |
-| `verify` | 3, 4 | cache, `dist/` | pass/fail per page; honours the contract in `docs/baseline.md` |
+| `verify` | 3, 4 | cache, `dist/` | pass/fail per page; honours the contract in `docs/baseline.md`; can be limited to a list of paths (the changed pages after a refresh) |
 | `seo-check` | 4 | inventory, `dist/` | pass/fail per page (incl. JSON-LD hashes) |
 | `asset-check` | 4 | `dist/` | missing asset paths |
 | `review` | 3, 4 | `dist/`, `src/data/*.json` | serves locally (`reference/local-review.md`) |

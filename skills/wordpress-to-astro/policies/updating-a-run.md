@@ -53,7 +53,7 @@ Phases 5, 6, 8 and 9 changing always forces re-verification (Stage 4) and Phase 
 `crawledAt` is recorded in `docs/run-state.json` when the crawl finishes. When updating, ask once, in the plain-language pattern, whether to:
 
 - **Rebuild from the existing cache** (default): reproduces the migration as it was at `crawledAt`. Best when the live site is frozen or the goal is only to apply skill improvements.
-- **Re-crawl**: refreshes the cache first. Diff the new cache against the old one (pages added, removed, changed) and put the diff at the top of `docs/decisions.md` before rebuilding. Respect `policies/crawler-identity-and-scope.md` as usual.
+- **Re-crawl**: finish the update from the existing cache first, then refresh from the live site as set out in `policies/refreshing-from-source.md` (change report, gate, then a second, separate rebuild). Doing both in one rebuild makes it impossible to tell which differences came from the skill and which from the site.
 
 If the changelog entry says the *crawl itself* changed (Phase 1 or 2 affected), a re-crawl is recommended but still the user's choice.
 

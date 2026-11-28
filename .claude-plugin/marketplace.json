@@ -11,7 +11,7 @@
       "name": "wordpress-to-astro",
       "source": "./",
       "description": "Migrate a WordPress (or similar CMS) site to Astro by crawling the live public domain, with SEO-identical markup and Payload-shaped content maps.",
-      "version": "2.1.0",
+      "version": "2.3.0",
       "license": "MIT",
       "keywords": ["wordpress", "astro", "migration", "seo", "payload"],
       "skills": ["./skills/wordpress-to-astro"]

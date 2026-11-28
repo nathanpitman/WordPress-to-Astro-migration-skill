@@ -23,11 +23,16 @@ docs/
   forms-submission-log.md    # only when --submit-forms is used
   security-findings.md       # suspicious code found; flagged, never recreated
   index-YYYY-MM-DD-HHMM.md   # summary report, written at the end of each run
+  source-changes-YYYYMMDD-HHMM.md  # what changed on the live site since the previous crawl (each refresh)
+  source-changes.json        # the latest change report as data (pages, regions, SEO facts, holds, phases to re-run)
 README.md                    # how to build and review locally (created, or a section appended, at Finishing)
 src/
   layouts/  components/  pages/  content/  styles/
   data/                      # machine-readable cutover data: redirects.json, rewrites.json, asset content types
 scripts/                     # extraction and verification, re-runnable (npm run extract / verify)
+.crawl-cache/                # not committed: crawl index (with page hashes), pages, sitemaps, feeds
+  snapshots/<crawledAt>/     # the previous crawl, kept by a refresh until it is applied or declined
+  held/                      # refreshed copies of pages held back at a refresh gate
 public/                      # default: mirrors the original URL paths, byte-for-byte
   (robots.txt, sitemaps, feeds, favicons, images, fonts, scripts, other verbatim static assets)
   # opt-in grouped layout (only if the user chose it in Phase 0): images/global/ and images/<content-type>/<slug>/

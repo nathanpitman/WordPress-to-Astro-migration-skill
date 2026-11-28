@@ -12,6 +12,7 @@
 | Raise "Decisions needed" at each gate | Take the recommended default for each one and record it in `docs/decisions.md` as "default (auto)", still marked open so the index repeats it for the user's later review. |
 | Confirm `--submit-forms` authorisation once | Only when `--submit-forms` is also passed, passing both flags counts as that confirmation. The warning in the README applies. Without `--submit-forms`, never submit a form. |
 | Ask before updating an older run (`policies/updating-a-run.md`) | Take the **Update** default (stale phases only, in stage order). |
+| Ask whether to apply a refresh from the live site (`policies/refreshing-from-source.md`) | Apply all, hold nothing; pages the build cannot handle are left out and recorded as open decisions. |
 
 ## What does not change
 

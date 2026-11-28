@@ -1,7 +1,7 @@
 # Phase 1: Crawl and site structure
 
 1. Fetch the homepage, `robots.txt`, and every sitemap referenced (`sitemap.xml`, `wp-sitemap.xml`, sitemap indexes, Yoast/RankMath variants).
-2. Crawl all internal links breadth-first (within the crawl scope above), including links in nav, footer, body content, pagination, and category/tag/author archives. Record the final URL, status code, redirect chain, canonical URL, and page title for each. Crawler hygiene:
+2. Crawl all internal links breadth-first (within the crawl scope above), including links in nav, footer, body content, pagination, and category/tag/author archives. Record the final URL, status code, redirect chain, canonical URL, and page title for each, and for every HTML page its content hashes (raw, comparison form, and per region), the `ETag` and `Last-Modified` the server sent, and when it was fetched, so a later refresh can tell what changed (`policies/refreshing-from-source.md`, section 2). Crawler hygiene:
    - follow `<a href>` links and pagination only. **Do not queue `<link rel="alternate">` targets** (oEmbed, REST, feeds): they multiply into thousands of API URLs. Record them as references instead
    - percent-encode paths before requesting (emoji or non-ASCII slugs), and de-duplicate by final URL
    - record who issued each redirect when the response says (for example `X-Redirect-By: Redirection` versus `WordPress`), since that separates configured rules from core behaviour
